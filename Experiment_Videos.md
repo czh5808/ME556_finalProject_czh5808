@@ -1,5 +1,5 @@
 ## Constrained
-
+Click on the video (left) and plot (right) to be taken to a full screen version.
 <table>
   <tr>
     <td width="50%">
@@ -16,7 +16,7 @@
 </table>
 
 ## Unconstrained
-
+Click on the video (left) and plot (right) to be taken to a full screen version.
 <table>
   <tr>
     <td width="50%">
