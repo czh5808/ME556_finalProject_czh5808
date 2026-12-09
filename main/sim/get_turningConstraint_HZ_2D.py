@@ -16,7 +16,7 @@ linear constraint with k = tan(delta_max)/L:
 """
 import numpy as np
 import zonoopt as zono
-from zonoopt_gof import (interval, zono1d, rmat, append_rows, linear_leq,
+from main.sim.zonoopt_gof import (interval, zono1d, rmat, append_rows, linear_leq,
                          make_bilinear_gof, square_gof, make_power_gof, make_ratio_gof)
 
 tol = 0.2

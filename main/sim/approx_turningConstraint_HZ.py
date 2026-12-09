@@ -55,7 +55,7 @@ import numpy as np
 import scipy.sparse as sp
 import zonoopt as zono
 
-from zonoopt_gof import interval, log_pwl_graph, linear_leq
+from main.sim.zonoopt_gof import interval, log_pwl_graph, linear_leq
 
 # ----------------------------------------------------------------------------
 # Problem data (same as get_turningConstraint_HZ.py)
@@ -573,7 +573,7 @@ def main(tol=DEFAULT_TOL, n_eval=200_000, n_check=1000, seed=0):
     rng = np.random.default_rng(seed)
     X_low = samples(n_eval, rng, v_radius=1.3)           # speeds where |a_n| <= k s^2 is active
 
-    from get_turningConstraint_HZ import valid_ops as Z_old
+    from main.sim.get_turningConstraint_HZ import valid_ops as Z_old
     print(f'k = {k:.4f} 1/m, a_max = {a_max:.3f} m/s^2, s_sat = {s_sat:.3f} m/s')
     print('worst error = worst-case |a_n| error vs. the exact set [m/s^2] (vertex/grid evaluation);')
     print(f'mismatch = % of {n_eval} low-speed samples classified differently from the exact set\n')

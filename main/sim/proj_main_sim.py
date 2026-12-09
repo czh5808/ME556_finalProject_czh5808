@@ -9,11 +9,11 @@ import numpy as np
 import scipy.sparse as sp
 import zonoopt as zono
 
-import grb_direct
+import main.sim.grb_direct as grb_direct
 
-from hertel_mehlhorn import convex_partition
-import approx_turningConstraint_HZ as turn
-from approx_turningConstraint_HZ import build_valid_ops_approx, _quiet_stdout
+from main.sim.hertel_mehlhorn import convex_partition
+import main.sim.approx_turningConstraint_HZ as turn
+from main.sim.approx_turningConstraint_HZ import build_valid_ops_approx, _quiet_stdout
 
 # Scenario, all on the same 9 x 5 m map. 'tight35' is a slalom sized for a 35 deg
 # steering limit (R_min = L/tan(35) ~ 0.46 m); 'chicane' and 'original' are the earlier
@@ -519,7 +519,7 @@ def make_solver_settings():
                 setattr(s, key, val)
         with solver_output():
             zono.set_default_solver_settings(s)
-        from grb_direct import GurobiDirect
+        from main.sim.grb_direct import GurobiDirect
         params = dict(SOLVER_TOL.get('gurobi', {}))
         extend = total = None
         if GUROBI_STOP == 'hybrid':
@@ -946,7 +946,7 @@ def ask_save(x_sim, u_sim, fig, info):
     except EOFError:                                                  # no terminal to ask
         return
     if answer in ('y', 'yes'):
-        from figData_save import save_all             # never overwrites: ..._1, ..._2, ...
+        from main.sim.figData_save import save_all             # never overwrites: ..._1, ..._2, ...
         for p in save_all(x_sim, u_sim, dt, fig, basename=f'result_{run_tag()}', sep='_',
                           extra_cols=result_columns(info), meta=result_metadata(info)):
             print('saved', p)

@@ -6,7 +6,7 @@ Python/ZonoOpt port of get_turningConstraint_HZ.m. Dimension indices are
 """
 import numpy as np
 import zonoopt as zono
-from zonoopt_gof import (interval, zono1d, rmat, append_rows, linear_leq,
+from main.sim.zonoopt_gof import (interval, zono1d, rmat, append_rows, linear_leq,
                          make_bilinear_gof, square_gof, make_power_gof)
 
 L = 0.324

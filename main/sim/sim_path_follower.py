@@ -84,7 +84,7 @@ import re
 
 import numpy as np
 
-from plot_saved_results import load_run, check_files
+from main.sim.plot_saved_results import load_run, check_files
 
 # ----------------------------------------------------------------------------
 # Controller parameters (from each workspace's config/svea_config.yaml)
@@ -670,7 +670,7 @@ def main():
     if args.no_show:
         matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    import proj_main_sim as pms                  # map, goal, final_step_of
+    import main.sim.proj_main_sim as pms                  # map, goal, final_step_of
 
     fig, ax = plt.subplots(figsize=(8, 5))
     with pms.solver_output():                    # the goal plot may solve

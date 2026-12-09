@@ -65,7 +65,7 @@ def main():
     if args.no_show:
         matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    import proj_main_sim as pms                  # map, steering formula, delta_max_deg
+    import main.sim.proj_main_sim as pms                  # map, steering formula, delta_max_deg
 
     runs = [load_run(f) for f in files]
     labels, colors = LABELS, COLORS
