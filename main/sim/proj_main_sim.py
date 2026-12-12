@@ -166,7 +166,7 @@ else:
     def _scaled(V):
         return np.diag([_sx, _sy]) @ np.asarray(V, dtype=float)
 
-    start_point = _scaled([0.0, 10.0])
+    start_point = _scaled([0.2, 10.0])
     goal_point = _scaled([30.0, 10.0])
     if LAYOUT == 'chicane':
         # S-bend: a wall from the top, then one from the bottom (openings near the
@@ -818,8 +818,8 @@ def draw_map(ax):
     ax.set_xlim(0, map_width-0.8)
     ax.set_ylim(0, map_height)
     ax.set_aspect('equal')
-    ax.set_xlabel(r'x-pos. ($\xi$) [m]', fontsize=16)
-    ax.set_ylabel(r'y-pos. ($\eta$) [m]', fontsize=16)
+    ax.set_xlabel(r'x-pos. ($\xi$) [m]', fontsize=13)
+    ax.set_ylabel(r'y-pos. ($\eta$) [m]', fontsize=13)
     ax.tick_params(labelsize=13)
     return [goal_handle, buf_handle, obs_handle], ['Goal', 'Buffer', 'Obstacle']
 
