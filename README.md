@@ -1,4 +1,4 @@
-# Hybrid-Zonotope MPC with a Turning Constraint
+# Control of an Ackermann-steering vehicle with MPC and a hybrid zonotope turning constraint
 
 Model predictive control (MPC) for a car-like robot, written as a mixed-integer
 quadratic program over hybrid zonotopes. The robot has to avoid obstacles and
