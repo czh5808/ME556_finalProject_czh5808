@@ -1,3 +1,4 @@
+I apologize for the poor video quality. The videos are comprised of compressed images (jpegs), which allows rosbags to be ~200MB instead of ~14GB for uncompressed images.
 ## Constrained
 Click on the video (left) and plot (right) to be taken to a full screen version.
 <table>
