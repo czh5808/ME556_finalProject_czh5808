@@ -1,0 +1,22 @@
+result_N10_dt0p25_unconstrained_1.txt: tracker svea_hz_mpc_ws (hz_mpc_params.yaml) yu (Yu et al.); k1 = 2.0, k2 = 15.0, k3 = 4.0, v in [0.0, 2.0] m/s, reverse off, time_sync on, start heading 0.0 deg, speed lag tau_v 0.45 s
+result_N10_dt0p25_unconstrained_1.txt:
+  reference: time_sync (projection onto the plan); ended: final goal reached after 20.14 s (plan 12.00 s, reference reached 11.79 s), TL regions reached in order 3 of 3 (entered 3)
+  along-track error  max 0.774 m, RMS 0.180 m
+  cross-track error  max 0.775 m, RMS 0.240 m
+  distance to reference point  max 0.919 m, at the end 0.079 m
+  steering saturated on 489 / 1007 control steps (|delta| = 35.0 deg); reversing on 0 steps
+result_N10_dt0p25_unconstrained_1.txt: tracker successive-linearization MPC tracker (position cost only); N = 5, dt_mpc = plan's sample time, Q = I, 3 SL iterations, heading trust region 0.5 rad, v in [0.0, 2.0] m/s, reverse off, time_sync off, start heading 0.0 deg, speed lag tau_v 0.45 s
+result_N10_dt0p25_unconstrained_1.txt:
+  reference: plan on the clock; ended: final goal reached (skipped g1) after 11.88 s (plan 12.00 s, reference reached 11.86 s), TL regions reached in order 0 of 3 (entered 2)
+  along-track error  max 0.263 m, RMS 0.120 m
+  cross-track error  max 0.831 m, RMS 0.230 m
+  distance to reference point  max 0.868 m, at the end 0.027 m
+  steering saturated on 134 / 594 control steps (|delta| = 35.0 deg); reversing on 0 steps
+  MPC (dt_mpc = 0.25 s): solve time mean 4.7 ms, max 8.6 ms, QPs per step mean 5.8, max 6
+result_N10_dt0p25_constrained_1.txt: tracker svea_hz_mpc_ws (hz_mpc_params.yaml) yu (Yu et al.); k1 = 2.0, k2 = 15.0, k3 = 4.0, v in [0.0, 2.0] m/s, reverse off, time_sync on, start heading 0.0 deg, speed lag tau_v 0.45 s
+result_N10_dt0p25_constrained_1.txt:
+  reference: time_sync (projection onto the plan); ended: final goal reached after 14.74 s (plan 12.75 s, reference reached 12.61 s), TL regions reached in order 3 of 3 (entered 3)
+  along-track error  max 0.189 m, RMS 0.053 m
+  cross-track error  max 0.136 m, RMS 0.034 m
+  distance to reference point  max 0.190 m, at the end 0.087 m
+  steering saturated on 147 / 737 control steps (|delta| = 35.0 deg); reversing on 0 steps
