@@ -67,11 +67,6 @@ the top of the file (`'gurobi'`).
 `GUROBI_*` settings in `proj_main_sim.py`): proven within 0.01 % of optimal, or
 after 5 s the first plan within 5 %, or the best plan found at 60 s.
 
-On the default scenario (the three-goal TL problem with the turning constraint),
-`scip` follows essentially the same path as `gurobi` (49 steps each, no failed
-steps, paths within 12 cm of each other), but solving takes about 6 times longer:
-60 s in total instead of 10 s (median 0.67 s per step instead of 0.03 s).
-
 **Gurobi setup.** You need a Gurobi license (free for academic use).
 
 - Linux: `grb_direct.py` uses a local Gurobi install if `GUROBI_HOME` is set.
@@ -88,8 +83,7 @@ PySCIPOpt, which includes SCIP on both Linux and Windows. No license is needed.
 
 ### 1. Run the MPC simulation
 
-Change `LAYOUT` / `useTLproblem` at the top of `proj_main_sim.py` to pick a
-scenario. At the end the script asks `Save figure and data? [y/N]`. Answer `y`
+At the end the script asks `Save figure and data? [y/N]`. Answer `y`
 to write `main/sim/result_N<N>_dt<dt>_<constrained|unconstrained>.txt` and
 `.pdf`. An existing file is never overwritten: the new one gets `_1`, `_2`, …
 The solver used is recorded in the `.txt` header (`SOLVER = ...`).
