@@ -61,9 +61,7 @@ the top of the file (`'gurobi'`).
 | `--solver` | Solver | License | Notes |
 |---|---|---|---|
 | `gurobi` | Gurobi, called directly (`grb_direct.py`) | Commercial, free for academic use | Fastest. Default. |
-| `scip` | SCIP, called directly (`scip_direct.py`) | Open source (Apache 2.0) | Same problem, warm start and stopping rule as `gurobi`. Comes with `pip install pyscipopt`, nothing else to install. |
-| `admm_fp` | ZonoOpt's ADMM feasibility pump | Open source | Heuristic: no optimality gap. Did not finish one step of the default scenario in 6 minutes. |
-| `bnb` | ZonoOpt's ADMM branch-and-bound | Open source | 3–90 s per step on the default scenario. |
+| `scip` | SCIP, called directly (`scip_direct.py`) | Open source (Apache 2.0) | Same problem, warm start and stopping rule as `gurobi`. Comes with `pip install pyscipopt`, nothing else to install. 
 
 `gurobi` and `scip` both stop each solve the same way (`GUROBI_STOP` and the
 `GUROBI_*` settings in `proj_main_sim.py`): proven within 0.01 % of optimal, or
