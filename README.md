@@ -111,13 +111,13 @@ python -m main.sim.proj_main_sim -h
 **Linux (bash)**
 
 ```bash
-python -m main.sim.plot_saved_results main/sim/result_N10_dt0p25_unconstrained.txt main/sim/result_N10_dt0p25_constrained.txt
+python -m main.sim.plot_saved_results main/sim/unconstrained_result.txt main/sim/constrained_result.txt
 ```
 
 **Windows (PowerShell or cmd)**
 
 ```powershell
-python -m main.sim.plot_saved_results main\sim\result_N10_dt0p25_unconstrained.txt main\sim\result_N10_dt0p25_constrained.txt
+python -m main.sim.plot_saved_results main/sim/unconstrained_result.txt main/sim/constrained_result.txt
 ```
 
 ### 3. Run a low-level path follower on a saved run
@@ -125,14 +125,14 @@ python -m main.sim.plot_saved_results main\sim\result_N10_dt0p25_unconstrained.t
 **Linux (bash)**
 
 ```bash
-python -m main.sim.sim_path_follower main/sim/result_N10_dt0p25_constrained.txt
+python -m main.sim.sim_path_follower main/sim/result.txt
 python -m main.sim.sim_path_follower -h             # controllers and other options
 ```
 
 **Windows (PowerShell or cmd)**
 
 ```powershell
-python -m main.sim.sim_path_follower main\sim\result_N10_dt0p25_constrained.txt
+python -m main.sim.sim_path_follower main\sim\result.txt
 python -m main.sim.sim_path_follower -h
 ```
 
