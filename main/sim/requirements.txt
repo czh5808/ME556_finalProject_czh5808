@@ -1,5 +1,6 @@
 # Dependencies for the Python scripts in this repo.
-# Direct: zonoopt, numpy, scipy, gurobipy, matplotlib. The rest are their dependencies.
+# Direct: zonoopt, numpy, scipy, gurobipy, pyscipopt (only for --solver scip), matplotlib.
+# The rest are their dependencies.
 colorama==0.4.6
 contourpy==1.4.0
 cycler==0.12.1
@@ -11,6 +12,7 @@ numpy==2.5.5
 packaging==26.4
 pillow==13.0.0
 pyparsing==3.3.3
+pyscipopt==6.3.0
 python-dateutil==4.0.0
 scipy==1.18.1
 tqdm==4.70.1

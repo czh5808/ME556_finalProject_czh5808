@@ -1,8 +1,11 @@
 """
-Usage:  python proj_main_sim.py [--no-plot]
+Closed-loop hybrid-zonotope MPC simulation. Run from the repo root:
+
+    python -m main.sim.proj_main_sim [--solver {gurobi,scip,admm_fp,bnb}] [--no-plot]
+
+--solver picks the MPC solver (default: SOLVER below); see -h and the README.
 """
 import os
-import sys
 import time
 from contextlib import nullcontext
 import numpy as np
@@ -61,8 +64,8 @@ TURN_TOL = 0.1                     # 'outer' only
 # Turning-constraint horizon: the turning set applies to (v_k, u_k) for k < TURN_HORIZON
 # (u_0 always, through allowed_u0); later steps get the speed box only. N = all steps.
 TURN_HORIZON = 3
-# Gurobi only: also give the MIP start the binaries of the last plan (shifted one step),
-# so Gurobi completes the start with an LP instead of a sub-MIP.
+# Gurobi / SCIP: also give the MIP start the binaries of the last plan (shifted one step),
+# so the solver completes the start with an LP instead of a sub-MIP.
 GUROBI_BIN_START = True
 # With the turning constraint on: solve the unconstrained problem first each step and
 # keep its plan if it already satisfies |v_k x u_k| <= k |v_k|^3 for k = 0..N-1 (exact
@@ -238,8 +241,15 @@ fs_HZ = zono.vrep_2_hybzono(fs_pieces)
 Q = 100 * np.eye(2)
 R = 6 * np.eye(nu)
 Q_N = 10000 * np.eye(2)   # terminal position weight on x_N (large relative to Q, R)
-SOLVER = 'gurobi'       # 'gurobi', 'admm_fp' (ZonoOpt feasibility pump) or
-                        # 'bnb' (ZonoOpt ADMM branch-and-bound)
+# MPC solver (default for --solver, which overrides it):
+#   'gurobi' : Gurobi, called directly (grb_direct.py). Needs a Gurobi license.
+#   'scip'   : SCIP, open source, called directly (scip_direct.py, pip install pyscipopt).
+#              Same MIQP, MIP start and stopping rule (GUROBI_STOP) as 'gurobi'.
+#   'admm_fp': ZonoOpt's own ADMM feasibility pump (no license; heuristic, no gap).
+#   'bnb'    : ZonoOpt's own ADMM branch-and-bound (no license).
+SOLVER = 'gurobi'
+SOLVERS = ('gurobi', 'scip', 'admm_fp', 'bnb')
+DIRECT_SOLVERS = ('gurobi', 'scip')     # MIQP solvers called directly, with MIP start
 # Tolerances for the selected solver (library defaults shown). Any attribute of
 # GurobiSettings / zono.OptSettings can be listed here.
 #   gurobi : MIPGap = relative optimality gap
@@ -250,8 +260,10 @@ SOLVER_TOL = {
     'gurobi': {'MIPFocus': 1},   # any Gurobi parameter name works here (gap/time: see GUROBI_STOP)
     'admm_fp': {'eps_prim': 1e-3, 'eps_dual': 1e-2},
     'bnb': {'eps_r': 1e-2, 'eps_a': 1e-1},
+    'scip': {},   # any SCIP parameter by name, e.g. 'limits/nodes' (gap/time: see GUROBI_STOP)
 }
-WARM_START = True       # ADMM warm start (ZonoOpt) / MIP start from the shifted last plan (gurobi)
+SCIP_EMPHASIS = 'FEASIBILITY'   # SCIP emphasis, the counterpart of Gurobi's MIPFocus = 1 (None = default)
+WARM_START = True       # ADMM warm start (ZonoOpt) / MIP start from the shifted last plan (gurobi, scip)
 # When each Gurobi MPC solve stops (Gurobi is called directly via grb_direct.py):
 #   'time': stop at GUROBI_TIME_LIMIT [s] and use the best solution found so far, like
 #           MATLAB's supportFuncFast (stops earlier if proven within GUROBI_TIME_GAP).
@@ -263,6 +275,7 @@ WARM_START = True       # ADMM warm start (ZonoOpt) / MIP start from the shifted
 #           search, no restart) until the first solution within GUROBI_GAP, or until
 #           GUROBI_MAX_TIME in total, where it uses the best solution found whatever its
 #           gap (the step fails only if there is none).
+#   SOLVER = 'scip' uses the same rule and values (also one search, stopped by an event handler).
 GUROBI_STOP = 'hybrid'
 GUROBI_TIME_LIMIT = 5      # [s]  'time' and 'hybrid'
 GUROBI_TIME_GAP = 1e-4      # gap that counts as "optimal" in 'time' and 'hybrid'
@@ -554,8 +567,25 @@ def make_solver_settings():
         # point in 90 s, while 2-8 threads solve the N=5 problem in 0.1-0.3 s.
         s.n_threads_bnb = 4
         name = 'zonoopt ADMM-BnB'
+    elif SOLVER == 'scip':
+        # SCIP called directly, same stopping rule and values as the Gurobi run
+        from main.sim.scip_direct import ScipDirect
+        if GUROBI_STOP == 'hybrid':
+            stop = (GUROBI_TIME_GAP, GUROBI_TIME_LIMIT, GUROBI_GAP, GUROBI_MAX_TIME)
+            cap = f', best found at {GUROBI_MAX_TIME} s' if GUROBI_MAX_TIME is not None else ''
+            name = (f'scip direct (gap {100 * GUROBI_TIME_GAP:g} % within {GUROBI_TIME_LIMIT} s, '
+                    f'else first within {100 * GUROBI_GAP:g} %{cap})')
+        elif GUROBI_STOP == 'time':
+            stop = (GUROBI_TIME_GAP, GUROBI_TIME_LIMIT, np.inf, GUROBI_TIME_LIMIT)
+            name = f'scip direct (time limit {GUROBI_TIME_LIMIT} s)'
+        elif GUROBI_STOP == 'gap':
+            stop = (GUROBI_GAP, 0.0, GUROBI_GAP, None)
+            name = f'scip direct (stop at gap {100 * GUROBI_GAP:g} %)'
+        else:
+            raise ValueError(f"GUROBI_STOP must be 'hybrid', 'time' or 'gap', not {GUROBI_STOP!r}")
+        return ScipDirect(*stop, emphasis=SCIP_EMPHASIS, params=SOLVER_TOL.get('scip', {})), name
     else:
-        raise ValueError(f"SOLVER must be 'gurobi', 'admm_fp' or 'bnb', not {SOLVER!r}")
+        raise ValueError(f"SOLVER must be one of {SOLVERS}, not {SOLVER!r}")
     for key, val in SOLVER_TOL.get(SOLVER, {}).items():
         setattr(s, key, val)
     with solver_output():
@@ -622,14 +652,14 @@ def simulate():
         print(f'TL problem: visit {len(tl_regions)} regions in order, terminal rest: {rest}',
               flush=True)
 
-    prev_xb = {}                                                      # Gurobi: last binaries per turning flag
+    prev_xb = {}                                                      # Gurobi/SCIP: last binaries per turning flag
 
     def solve(Zk, q, start, turning, x0, it):
         """One MPC solve over Zk (built from x0 at iteration it). Returns (z, ok, note, gap):
-        gap is Gurobi's relative optimality gap of the returned plan (nan if none, or for
-        the ZonoOpt solvers, which do not report one)."""
+        gap is the relative optimality gap of the returned plan (nan if none, or for the
+        ZonoOpt solvers, which do not report one)."""
         lay = factor_layout(x0, turning)
-        if SOLVER == 'gurobi':
+        if SOLVER in DIRECT_SOLVERS:                                  # grb_direct / scip_direct
             start_xb = None
             last = prev_xb.get(turning)
             if GUROBI_BIN_START and use_ws and start is not None and last is not None:
@@ -685,8 +715,8 @@ def simulate():
         q = q_of(ref)
         print(f'iter {i + 1:3d}/{N_sim}: solving...', end='', flush=True)
         tic = time.perf_counter()
-        start = None                                                  # Gurobi MIP start
-        if SOLVER == 'gurobi':
+        start = None                                                  # Gurobi / SCIP MIP start
+        if SOLVER in DIRECT_SOLVERS:
             if prev_z is None and np.allclose(x0[2:], 0) and not MIN_SPEED_ON:
                 start = np.r_[np.tile(x0, N), np.zeros(nu * N)]        # at rest: stay put, u = 0
             elif use_ws and prev_z is not None:
@@ -862,7 +892,7 @@ def run_settings():
              'TURN_HORIZON', 'TURN_M', 'SCREEN_UNCONSTRAINED', 'TURN_CHECK_TOL',
              'useMinSpeed', 'MIN_SPEED_ON', 'S_MIN_MARGIN', 'S_MIN',
              'map_width', 'map_height', 'goal_tolerance', 'start_point', 'goal_point',
-             'Q', 'R', 'Q_N', 'SOLVER', 'SOLVER_TOL', 'WARM_START', 'GUROBI_BIN_START',
+             'Q', 'R', 'Q_N', 'SOLVER', 'SOLVER_TOL', 'SCIP_EMPHASIS', 'WARM_START', 'GUROBI_BIN_START',
              'GUROBI_STOP', 'GUROBI_TIME_LIMIT', 'GUROBI_TIME_GAP', 'GUROBI_GAP',
              'GUROBI_MAX_TIME', 'FALLBACK_PREV_PLAN']
     g = globals()
@@ -952,9 +982,23 @@ def ask_save(x_sim, u_sim, fig, info):
             print('saved', p)
 
 
+def parse_args(argv=None):
+    """Command-line options. --solver overrides SOLVER (the MPC solver for this run)."""
+    import argparse
+    p = argparse.ArgumentParser(description='Closed-loop hybrid-zonotope MPC simulation.')
+    p.add_argument('--no-plot', action='store_true', help='skip the figures')
+    p.add_argument('--solver', choices=SOLVERS, default=SOLVER,
+                   help="MPC solver: 'gurobi' (Gurobi, needs a license), 'scip' (open-source "
+                        "SCIP, pip install pyscipopt), 'admm_fp' / 'bnb' (ZonoOpt's own ADMM "
+                        f"feasibility pump / branch-and-bound). Default: {SOLVER!r}")
+    return p.parse_args(argv)
+
+
 if __name__ == '__main__':
+    args = parse_args()
+    SOLVER = args.solver                                              # read by the solver functions
     x_sim, u_sim, sol_times, n_fail, info = simulate()
-    fig = None if '--no-plot' in sys.argv else plot_results(x_sim)
+    fig = None if args.no_plot else plot_results(x_sim)
     if n_fail == 0:
         ask_save(x_sim, u_sim, fig, info)
     else:
