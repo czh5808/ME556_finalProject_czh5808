@@ -1,12 +1,10 @@
 # Control of an Ackermann-steering vehicle with MPC and a hybrid zonotope turning constraint
 
 Model predictive control (MPC) for a car-like robot, written as a mixed-integer
-quadratic program over hybrid zonotopes. The robot has to avoid obstacles and
-respect a minimum turning radius, i.e. a steering limit. The turning constraint
-is not linear, so it is approximated by a hybrid zonotope built from graphs of
-functions (bilinear, ratio, power, atan, log) and added to the MPC problem.
+quadratic program using hybrid zonotopes. The robot has to reach goals while avoiding obstacles. 
+This work proposes a novel method of enforcing a turning constraint while maintaining an underlying linear model to help ensure the desired behavior is achieved.
 
-This started as a course project for ME 556 (Robotic Concepts).
+This serves as the final project for the course ME 556 (Robotic Concepts).
 
 ## Contents
 
@@ -140,6 +138,9 @@ python -m main.sim.sim_path_follower -h
 
 The `.m` files need the [zonoLAB](https://github.com/ESCL-at-UTD/zonoLAB)
 toolbox (`hybZono`, `conZono`, `zono`) and Gurobi.
+
+## Disclaimer: Use of AI and LLMs
+Do to the scale of this problem and nature of this submission, all python code is heavily formatted and commented by Claude (Opus 5.5). Some ancillary scripts such as plotting and file location functions were also initially generated via Claude and later revised by hand. All result-critical scripts, such as the creation of constraints and the overall optimization problem, were constructed from the underlying theory presented in the project report and continually modified by hand to achieve the results featured herein.
 
 ## License
 
