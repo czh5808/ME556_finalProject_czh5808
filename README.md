@@ -7,7 +7,7 @@ This work proposes a novel method of enforcing a turning constraint while mainta
 This serves as the final project for the course ME 556 (Robotic Concepts).
 ## *Suggestion*
 Before running any code or viewing results, I recommend you read Sec. I-II of my report for context.
-For EXPERIMENTAL RESULTS including plots and videos, see [Experimental_Results.md](Experimental_Results.md)
+For EXPERIMENTAL RESULTS including plots and videos, see [Experiment_Results.md](Experiment_Results.md)
 
 ## Contents
 
