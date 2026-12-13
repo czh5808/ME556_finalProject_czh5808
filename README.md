@@ -5,6 +5,8 @@ quadratic program using hybrid zonotopes. The robot has to reach goals while avo
 This work proposes a novel method of enforcing a turning constraint while maintaining an underlying linear model to help ensure the desired behavior is achieved.
 
 This serves as the final project for the course ME 556 (Robotic Concepts).
+## *Suggestion*
+Before running any code or viewing results, I recommend you read Sec. I-II of my report for context.
 
 ## Contents
 
