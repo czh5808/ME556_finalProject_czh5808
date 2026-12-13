@@ -875,9 +875,18 @@ def plot_results(x_sim):
     horizon = 'Full-Mission' if N > 50 else 'Sub-Mission'
     turning = 'ON' if useTurningConstraint else 'OFF'
     ax.set_title(f'{horizon} Horizon: $N$ = {N}, $\\Delta t$ = {dt:g} s, '
-                 f'turning constraint {turning}', pad=30)
+                 f'turning constraint {turning}')
+    # Legend sits just above the title: offset its anchor from the axes top by the
+    # title's height (measured in inches, so it holds when tight_layout resizes the axes).
+    fig.canvas.draw()
+    title_box = ax.title.get_window_extent()
+    axes_top = ax.get_window_extent().y1
+    lift = (title_box.y1 - axes_top) / fig.dpi + 0.05                 # inches above the axes
+    from matplotlib.transforms import ScaledTranslation
+    anchor = ax.transAxes + ScaledTranslation(0, lift, fig.dpi_scale_trans)
     ax.legend(handles + [start, sim_line], labels + ['Start', label],
-              ncol=4, frameon=False, fontsize=14, loc='lower center', bbox_to_anchor=(0.5, 1.0))
+              ncol=4, frameon=False, fontsize=14, loc='lower center',
+              bbox_to_anchor=(0.5, 1.0), bbox_transform=anchor)
     fig.tight_layout()
     plt.show(block=False)                                             # shown while we ask below
     plt.pause(0.1)                                                    # let the window draw first
